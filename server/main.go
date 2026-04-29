@@ -5,9 +5,6 @@ import (
 	"log"
 	"net/http"
 
-	"golang.org/x/net/http2"
-	"golang.org/x/net/http2/h2c"
-
 	"utp"
 )
 
@@ -21,13 +18,11 @@ func main() {
 		}
 	}()
 
-	// Start h2c server (HTTP/2 cleartext, no TLS needed)
-	h2s := &http2.Server{}
 	httpSrv := &http.Server{
-		Addr:    ":8080",
-		Handler: h2c.NewHandler(srv, h2s),
+		Addr:    ":80",
+		Handler: srv,
 	}
-	log.Println("server listening on :8080 (h2c)")
+	log.Println("server listening on :80")
 	if err := httpSrv.ListenAndServe(); err != nil {
 		log.Fatal(err)
 	}

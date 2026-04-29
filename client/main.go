@@ -2,27 +2,17 @@ package main
 
 import (
 	"context"
-	"crypto/tls"
 	"fmt"
 	"log"
-	"net"
 	"net/http"
 	"time"
-
-	"golang.org/x/net/http2"
 
 	"utp"
 )
 
 func main() {
-	h2cTransport := &http2.Transport{
-		AllowHTTP: true,
-		DialTLSContext: func(ctx context.Context, network, addr string, _ *tls.Config) (net.Conn, error) {
-			var d net.Dialer
-			return d.DialContext(ctx, network, addr)
-		},
-	}
-	client := utp.NewClient("http://localhost:8080", &http.Client{Transport: h2cTransport})
+	client := utp.NewClient("http://utp.actionfabric.net/", &http.Client{})
+	// client := utp.NewClient("http://localhost/", &http.Client{})
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -38,6 +28,7 @@ func main() {
 		make([]byte, 4096), // 4 KB
 	}
 
+	log.Printf("sending")
 	// Send all
 	for _, msg := range testData {
 		client.In <- msg
